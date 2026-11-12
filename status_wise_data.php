@@ -829,19 +829,40 @@
          // Move modals to body so they show above the header
          $('#dhCompanyShowModal, #dhCompanyAssignModal, #dhFlightModal').appendTo('body');
 
-         // When Show/Assign Company is clicked, put button values into the modal fields
+         // When Show/Assign Company is clicked, refresh company/trade options from DB then fill fields
          $(document).on('click', '.dh-open-company', function () {
             var btn = $(this);
             var isShow = (btn.attr('data-target') || '').indexOf('Show') !== -1;
             var p = isShow ? 'show' : 'assign';
+            var companyVal = btn.attr('data-company') || '';
+            var tradeVal = btn.attr('data-trade') || '';
 
             $('#dh-' + p + '-emp-id').val(btn.attr('data-id') || '');
-            $('#dh-' + p + '-company').val(btn.attr('data-company') || '');
-            $('#dh-' + p + '-trade').val(btn.attr('data-trade') || '');
             $('#dh-' + p + '-misc').val(btn.attr('data-misc') || '');
             $('#dh-' + p + '-eno').val(btn.attr('data-eno') || '');
             $('#dh-' + p + '-visa').val(btn.attr('data-visa') || '');
             $('#dh-' + p + '-sponsor').val(btn.attr('data-sponsor') || '');
+
+            var $company = $('#dh-' + p + '-company');
+            var $trade = $('#dh-' + p + '-trade');
+
+            $.getJSON('company_list_options', function (data) {
+               if (data && data.companies && $company.is('select')) {
+                  $company.html(data.companies);
+               }
+               if (data && data.trades && $trade.is('select')) {
+                  $trade.html(data.trades);
+               }
+               $company.val(companyVal);
+               if ($trade.is('select')) {
+                  $trade.val(tradeVal);
+               } else {
+                  $trade.val(tradeVal);
+               }
+            }).fail(function () {
+               $company.val(companyVal);
+               $trade.val(tradeVal);
+            });
          });
 
          // When Flight button is clicked, put values into the flight modal

@@ -1,29 +1,26 @@
 <?php
 include('session.php');
-
-if (empty($_SESSION['dh_company_options'])) {
-    $company_html = '';
-    $company_list = mysqli_query($con, "SELECT company_name FROM company_list");
-    if ($company_list) {
-        while ($comp_name = mysqli_fetch_assoc($company_list)) {
-            $cn = htmlspecialchars($comp_name['company_name'], ENT_QUOTES, 'UTF-8');
-            $company_html .= "<option value='{$cn}'>{$cn}</option>";
-        }
-    }
-    $_SESSION['dh_company_options'] = $company_html;
-}
-if (empty($_SESSION['dh_trade_options'])) {
-    $trade_html = '';
-    $trade_list = mysqli_query($con, "SELECT trade FROM trade");
-    if ($trade_list) {
-        while ($trade_name = mysqli_fetch_assoc($trade_list)) {
-            $tn = htmlspecialchars($trade_name['trade'], ENT_QUOTES, 'UTF-8');
-            $trade_html .= "<option value='{$tn}'>{$tn}</option>";
-        }
-    }
-    $_SESSION['dh_trade_options'] = $trade_html;
-}
 session_write_close();
+
+// Always load from DB so newly added companies/trades show for every logged-in user.
+// (Previously cached in $_SESSION forever, so staff kept seeing a stale dropdown.)
+$company_html = '';
+$company_list = mysqli_query($con, "SELECT company_name FROM company_list ORDER BY company_name");
+if ($company_list) {
+    while ($comp_name = mysqli_fetch_assoc($company_list)) {
+        $cn = htmlspecialchars($comp_name['company_name'], ENT_QUOTES, 'UTF-8');
+        $company_html .= "<option value='{$cn}'>{$cn}</option>";
+    }
+}
+
+$trade_html = '';
+$trade_list = mysqli_query($con, "SELECT trade FROM trade ORDER BY trade");
+if ($trade_list) {
+    while ($trade_name = mysqli_fetch_assoc($trade_list)) {
+        $tn = htmlspecialchars($trade_name['trade'], ENT_QUOTES, 'UTF-8');
+        $trade_html .= "<option value='{$tn}'>{$tn}</option>";
+    }
+}
 ?>
 
 <style>
@@ -478,7 +475,7 @@ if(mysqli_num_rows($result) > 0 ){
                             }
                             
                             
-                            $output .= $_SESSION['dh_company_options'];
+                            $output .= $company_html;
                             
 
                                
@@ -521,7 +518,7 @@ if(mysqli_num_rows($result) > 0 ){
                             }
                             
                             
-                            $output .= $_SESSION['dh_trade_options'];
+                            $output .= $trade_html;
 
                                
 

@@ -6,17 +6,25 @@
         
 
          $delete=mysqli_query($con,"Delete from trade where id='$_GET[id]'") or die("query Unsuccessfull");
+         unset($_SESSION['dh_trade_options']);
          header('location:trade');
+         exit;
 
       }
 
     
     if(isset($_POST['submit'])) {
       
-      $trade=strtoupper($_POST['trade']);
-      
-      $trade = "INSERT INTO trade (trade) VALUES ('$trade')";
-        $result = mysqli_query($con, $trade) or die("Something Went Wrong!");
+      $trade = strtoupper(trim($_POST['trade'] ?? ''));
+      $trade = preg_replace('/\s+/', ' ', $trade);
+      if ($trade !== '') {
+         $trade_esc = mysqli_real_escape_string($con, $trade);
+         $trade_sql = "INSERT INTO trade (trade) VALUES ('$trade_esc')";
+         $result = mysqli_query($con, $trade_sql) or die("Something Went Wrong!");
+         unset($_SESSION['dh_trade_options']);
+         header('location:trade');
+         exit;
+      }
      
     }
 ?>

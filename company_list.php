@@ -6,17 +6,25 @@
         
 
          $delete=mysqli_query($con,"Delete from company_list where id='$_GET[id]'") or die("query Unsuccessfull");
+         unset($_SESSION['dh_company_options']);
          header('location:company_list');
+         exit;
 
       }
 
     
     if(isset($_POST['submit'])) {
       
-      $cname=strtoupper($_POST['company_name']);
-      
-      $company_name = "INSERT INTO company_list (company_name) VALUES ('$cname')";
-        $result = mysqli_query($con, $company_name) or die("Something Went Wrong!");
+      $cname = strtoupper(trim($_POST['company_name'] ?? ''));
+      $cname = preg_replace('/\s+/', ' ', $cname);
+      if ($cname !== '') {
+         $cname_esc = mysqli_real_escape_string($con, $cname);
+         $company_name = "INSERT INTO company_list (company_name) VALUES ('$cname_esc')";
+         $result = mysqli_query($con, $company_name) or die("Something Went Wrong!");
+         unset($_SESSION['dh_company_options']);
+         header('location:company_list');
+         exit;
+      }
      
     }
 ?>
