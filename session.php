@@ -5,11 +5,13 @@
         exit();
     }
 
-    include("database/db_connection.php");
+    include(__DIR__ . "/database/db_connection.php");
 
     $sess_email = $_SESSION["login"];
     $sql = "SELECT * FROM users WHERE email = '$sess_email'";
     $result = $con->query($sql);
+
+    $access_mode = 'main';
 
     if ($result->num_rows > 0) {
     // output data of each row
@@ -28,12 +30,24 @@
             
         $userrole=$row["role"];
         $userprofile="uploads/".$row["profile"];
+        $access_mode = !empty($row["access_mode"]) ? $row["access_mode"] : 'main';
     }
     } else {
         $userid="GHX1Y2";
         $username ="Jhon Doe";
         $useremail="mailid@domain.com";
         $userprofile="Uploads/default_profile.png";
+        $access_mode = 'main';
+    }
+
+    // Portal users stay inside /portal (except logout)
+    $script_path = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
+    $in_portal = (strpos($script_path, '/portal/') !== false);
+    $script_base = basename($script_path);
+    // Portal user may only hit logout outside /portal
+    if ($access_mode === 'portal_turkey' && !$in_portal && $script_base !== 'logout.php') {
+        header('Location: portal/dashboard.php');
+        exit();
     }
     
     //function helper

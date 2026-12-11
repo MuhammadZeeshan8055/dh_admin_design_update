@@ -22,8 +22,15 @@
 
        $user = mysqli_fetch_assoc($result);
        $user_id = $user['user_id'];
+       $access_mode = !empty($user['access_mode']) ? $user['access_mode'] : 'main';
 
        $_SESSION['login'] = $email;
+
+      // Turkey portal users go straight to their portal (no main dashboard / country switch)
+      if ($access_mode === 'portal_turkey') {
+         header("Location: portal/dashboard.php");
+         exit;
+      }
 
       $sql = "SELECT start_time FROM attendance_record WHERE shift_date = '$current_date' AND start_time != '' && emp_id='$user_id' LIMIT 1";
       $result = mysqli_query($con, $sql);

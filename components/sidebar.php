@@ -389,6 +389,16 @@ $accountsPages = ['clients_list', 'accounts', 'account_analysis_search', 'accoun
 
       <br><br><br><br>
 
+      <!-- Turkey Portal Monitor (Super Admin only) -->
+      <?php if ($userrole == 'Super Admin'): ?>
+         <li class="<?= isActive($fileName, 'portal_monitor') ?>">
+            <a href="portal_monitor">
+               <i class="entypo-flag"></i>
+               <span class="title">Turkey Portal</span>
+            </a>
+         </li>
+      <?php endif; ?>
+
       <!-- Users -->
       <?php if ($userrole == 'Super Admin'): ?>
          <li class="<?= isActive($fileName, 'users') ? 'active opened active' : 'opened' ?>">
